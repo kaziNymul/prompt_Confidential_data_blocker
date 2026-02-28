@@ -1,0 +1,94 @@
+flowchart TD
+    subgraph IDE["🖥️ VS Code IDE"]
+        A["👨‍💻 Developer Activity"]
+        B["📝 Active Files & Tabs"]
+        C["💬 Chat / Agent / Edit"]
+        D["⌨️ Inline Completions"]
+        E["📟 Terminal Output"]
+        F["🔎 @workspace Queries"]
+    end
+
+    subgraph GUARD["🛡️ Copilot PII Guard Extension"]
+        direction TB
+        subgraph INTERCEPT["Interception Layers"]
+            G["💬 Chat Participant\nAPI Guard"]
+            H["⌨️ Inline Completion\nProvider Guard"]
+            I["📟 Terminal\nMonitor"]
+            J["📄 Document\nScanner"]
+            FA["🛡️ .copilotignore\nAuto-Manager"]
+            LM["🧠 Language Model\nTool (Agent)"]
+        end
+
+        subgraph VISUAL["Visual Warnings"]
+            BAN["🔴 Red Editor Banner\n⛔ DO NOT SHARE"]
+            MOD["⚠️ Modal Repo Warning\nOn Workspace Open"]
+            DEC["📝 Inline Decorations\n& Code Highlights"]
+        end
+
+        subgraph SCAN["Detection Engine"]
+            K["📋 PII Patterns\nSSN · Credit Card · Email\nPhone · DOB · Passport"]
+            L["🔑 Secret Patterns\nAWS · GitHub · Stripe\nJWT · Private Keys"]
+            M["🇪🇺 GDPR Keywords\nHealth · Biometric\nRacial · Criminal"]
+            N["📊 Entropy Detection\nShannon Entropy > 4.5"]
+            O["📁 File Type Rules\n.env · .pem · .key\nid_rsa · credentials"]
+        end
+
+        subgraph DECISION["Decision Engine"]
+            P{"Mode?"}
+            Q["🚫 BLOCK\nReject Request"]
+            R["✏️ REDACT\nReplace PII"]
+            S["⚠️ WARN\nAllow + Alert"]
+        end
+
+        subgraph AUDIT["Audit & Logging"]
+            T["📄 Local JSONL Log"]
+            U["📊 Splunk HEC"]
+            V["📺 VS Code Output"]
+            W["📈 Dashboard"]
+        end
+    end
+
+    subgraph COPILOT["☁️ GitHub Copilot API"]
+        X["api.github.com"]
+        Y["copilot-proxy.githubusercontent.com"]
+        Z["api.githubcopilot.com"]
+    end
+
+    A --> B & C & D & E
+    B --> J
+    C --> G
+    D --> H
+    E --> I
+    F --> FA
+
+    J --> BAN & DEC
+    J --> SCAN
+    G & H & I & LM --> SCAN
+    FA -->|"Blocks PII files"| COPILOT
+    MOD -->|"Warns developer"| A
+
+    K & L & M & N & O --> P
+
+    P -->|"Block"| Q
+    P -->|"Redact"| R
+    P -->|"Warn"| S
+
+    Q & R & S --> T & U & V & W
+
+    R -->|"Clean Data Only"| X & Y & Z
+    S -->|"Pass Through"| X & Y & Z
+
+    style IDE fill:#1e1e2e,stroke:#89b4fa,color:#cdd6f4
+    style GUARD fill:#1a1a2e,stroke:#a6e3a1,color:#cdd6f4
+    style INTERCEPT fill:#2a2a3e,stroke:#89b4fa,color:#cdd6f4
+    style VISUAL fill:#2a2a3e,stroke:#f38ba8,color:#cdd6f4
+    style SCAN fill:#2a2a3e,stroke:#f9e2af,color:#cdd6f4
+    style DECISION fill:#2a2a3e,stroke:#fab387,color:#cdd6f4
+    style AUDIT fill:#2a2a3e,stroke:#cba6f7,color:#cdd6f4
+    style COPILOT fill:#1e1e2e,stroke:#89b4fa,color:#cdd6f4
+    style Q fill:#f38ba8,stroke:#f38ba8,color:#1e1e2e
+    style R fill:#f9e2af,stroke:#f9e2af,color:#1e1e2e
+    style S fill:#a6e3a1,stroke:#a6e3a1,color:#1e1e2e
+    style BAN fill:#d32f2f,stroke:#d32f2f,color:#ffffff
+    style MOD fill:#e65100,stroke:#e65100,color:#ffffff
+    style FA fill:#2e7d32,stroke:#2e7d32,color:#ffffff

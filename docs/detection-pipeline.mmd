@@ -1,0 +1,65 @@
+flowchart LR
+    subgraph INPUT["📥 Input Sources"]
+        A["Chat Prompt"]
+        B["File Context"]
+        C["Inline Code"]
+        D["Terminal"]
+        E["@workspace"]
+    end
+
+    subgraph PRECHECK["🛡️ Pre-Flight"]
+        CI[".copilotignore\nAuto-Blocklist"]
+        LT["LM Tool\nAgent Check"]
+    end
+
+    subgraph DETECT["🔍 Detection Pipeline"]
+        F["Regex\nMatching"]
+        G["Keyword\nSearch"]
+        H["Entropy\nAnalysis"]
+        I["File Type\nCheck"]
+    end
+
+    subgraph TYPES["📊 50+ Patterns"]
+        J["12 PII\nPatterns"]
+        K["20+ Secret\nPatterns"]
+        L["8 GDPR\nCategories"]
+        M["6 File\nType Rules"]
+    end
+
+    subgraph ACTION["⚡ Action"]
+        N["🚫 Block"]
+        O["✏️ Redact"]
+        P["⚠️ Warn"]
+    end
+
+    subgraph ALERT["🔔 Alert"]
+        BN["🔴 Red Banner"]
+        MD["⚠️ Modal Dialog"]
+        DC["📝 Decorations"]
+        SB["🛡️ Status Bar"]
+    end
+
+    E --> CI
+    CI -->|"Blocked"| N
+    A & B & C & D --> F & G & H & I
+    B --> LT
+    LT -->|"PII Found"| N
+    F --> J & K
+    G --> L
+    H --> K
+    I --> M
+    J & K & L & M --> N & O & P
+    N & O & P --> BN & MD & DC & SB
+
+    style INPUT fill:#1e1e2e,stroke:#89b4fa,color:#cdd6f4
+    style PRECHECK fill:#1e1e2e,stroke:#2e7d32,color:#cdd6f4
+    style DETECT fill:#1e1e2e,stroke:#f9e2af,color:#cdd6f4
+    style TYPES fill:#1e1e2e,stroke:#a6e3a1,color:#cdd6f4
+    style ACTION fill:#1e1e2e,stroke:#fab387,color:#cdd6f4
+    style ALERT fill:#1e1e2e,stroke:#f38ba8,color:#cdd6f4
+    style N fill:#f38ba8,stroke:#f38ba8,color:#1e1e2e
+    style O fill:#f9e2af,stroke:#f9e2af,color:#1e1e2e
+    style P fill:#a6e3a1,stroke:#a6e3a1,color:#1e1e2e
+    style CI fill:#2e7d32,stroke:#2e7d32,color:#ffffff
+    style BN fill:#d32f2f,stroke:#d32f2f,color:#ffffff
+    style MD fill:#e65100,stroke:#e65100,color:#ffffff

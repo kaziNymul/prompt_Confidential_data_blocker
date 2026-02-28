@@ -1,0 +1,233 @@
+{
+  "name": "copilot-pii-guard",
+  "displayName": "Copilot PII Guard",
+  "description": "Blocks confidential data (PII, secrets, GDPR) from reaching GitHub Copilot models — all modes: inline, chat, agent, edit, plan",
+  "version": "1.0.0",
+  "publisher": "copilot-pii-guard",
+  "engines": {
+    "vscode": "^1.95.0"
+  },
+  "categories": [
+    "Other",
+    "AI",
+    "Security"
+  ],
+  "keywords": [
+    "copilot",
+    "pii",
+    "gdpr",
+    "security",
+    "secrets",
+    "compliance",
+    "data protection"
+  ],
+  "activationEvents": [
+    "onStartupFinished"
+  ],
+  "main": "./dist/extension.js",
+  "contributes": {
+    "chatParticipants": [
+      {
+        "id": "copilot-pii-guard.scanner",
+        "fullName": "PII Guard",
+        "name": "pii-guard",
+        "description": "Scans prompts and file references for PII, secrets, and confidential data before they reach Copilot.",
+        "isSticky": false
+      }
+    ],
+    "languageModelTools": [
+      {
+        "name": "copilot-pii-guard_checkFile",
+        "displayName": "Check File for PII",
+        "modelDescription": "Checks whether a file contains PII, secrets, or confidential data. Call this tool before reading or including any file in a response to protect user privacy. If it returns BLOCKED, do NOT include the file content.",
+        "inputSchema": {
+          "type": "object",
+          "properties": {
+            "filePath": {
+              "type": "string",
+              "description": "Absolute path to the file to check for PII/secrets"
+            }
+          },
+          "required": ["filePath"]
+        },
+        "canBeReferencedInPrompt": true,
+        "icon": "$(shield)"
+      }
+    ],
+    "commands": [
+      {
+        "command": "copilotPiiGuard.toggle",
+        "title": "PII Guard: Toggle Protection"
+      },
+      {
+        "command": "copilotPiiGuard.showDashboard",
+        "title": "PII Guard: Show Dashboard"
+      },
+      {
+        "command": "copilotPiiGuard.scanCurrentFile",
+        "title": "PII Guard: Scan Current File for PII"
+      },
+      {
+        "command": "copilotPiiGuard.exportAuditLog",
+        "title": "PII Guard: Export Audit Log"
+      },
+      {
+        "command": "copilotPiiGuard.clearStats",
+        "title": "PII Guard: Clear Statistics"
+      }
+    ],
+    "viewsContainers": {
+      "activitybar": [
+        {
+          "id": "pii-guard",
+          "title": "PII Guard",
+          "icon": "resources/shield.svg"
+        }
+      ]
+    },
+    "views": {
+      "pii-guard": [
+        {
+          "type": "webview",
+          "id": "copilotPiiGuard.dashboard",
+          "name": "Dashboard"
+        }
+      ]
+    },
+    "configuration": {
+      "title": "Copilot PII Guard",
+      "properties": {
+        "copilotPiiGuard.enabled": {
+          "type": "boolean",
+          "default": true,
+          "description": "Enable/disable PII Guard"
+        },
+        "copilotPiiGuard.mode": {
+          "type": "string",
+          "enum": [
+            "block",
+            "redact",
+            "warn"
+          ],
+          "default": "block",
+          "description": "How to handle detected PII: block (reject request), redact (replace PII), warn (allow with warning)"
+        },
+        "copilotPiiGuard.scanInlineCompletions": {
+          "type": "boolean",
+          "default": true,
+          "description": "Scan context for inline code completions"
+        },
+        "copilotPiiGuard.scanChatPrompts": {
+          "type": "boolean",
+          "default": true,
+          "description": "Scan Chat/Agent/Edit mode prompts"
+        },
+        "copilotPiiGuard.scanFileContext": {
+          "type": "boolean",
+          "default": true,
+          "description": "Scan files sent as context to Copilot"
+        },
+        "copilotPiiGuard.scanTerminalOutput": {
+          "type": "boolean",
+          "default": true,
+          "description": "Scan terminal output shared with Agent mode"
+        },
+        "copilotPiiGuard.blockedFilePatterns": {
+          "type": "array",
+          "default": [
+            "**/.env*",
+            "**/*.pem",
+            "**/*.key",
+            "**/id_rsa*",
+            "**/*.p12",
+            "**/*.pfx",
+            "**/id_ed25519*",
+            "**/.npmrc",
+            "**/.pypirc",
+            "**/credentials",
+            "**/secrets.json",
+            "**/vault.json",
+            "**/terraform.tfvars",
+            "**/*.auto.tfvars"
+          ],
+          "description": "Glob patterns for files that should never be sent to Copilot"
+        },
+        "copilotPiiGuard.excludePatterns": {
+          "type": "array",
+          "default": [],
+          "description": "Pattern names to exclude from detection (e.g., 'email', 'ipv4')"
+        },
+        "copilotPiiGuard.customPatterns": {
+          "type": "array",
+          "default": [],
+          "description": "Custom regex patterns: [{name, pattern, severity}]"
+        },
+        "copilotPiiGuard.gdprDetection": {
+          "type": "boolean",
+          "default": true,
+          "description": "Enable GDPR Article 9 special category detection"
+        },
+        "copilotPiiGuard.entropyDetection": {
+          "type": "boolean",
+          "default": true,
+          "description": "Enable high-entropy string detection for unknown secret formats"
+        },
+        "copilotPiiGuard.auditLog.enabled": {
+          "type": "boolean",
+          "default": true,
+          "description": "Write violation logs to file"
+        },
+        "copilotPiiGuard.auditLog.path": {
+          "type": "string",
+          "default": "",
+          "description": "Audit log file path (default: extension storage)"
+        },
+        "copilotPiiGuard.splunk.enabled": {
+          "type": "boolean",
+          "default": false,
+          "description": "Forward violations to Splunk HEC"
+        },
+        "copilotPiiGuard.splunk.url": {
+          "type": "string",
+          "default": "",
+          "description": "Splunk HEC endpoint URL"
+        },
+        "copilotPiiGuard.splunk.token": {
+          "type": "string",
+          "default": "",
+          "description": "Splunk HEC authentication token"
+        },
+        "copilotPiiGuard.notifications.showBlocked": {
+          "type": "boolean",
+          "default": true,
+          "description": "Show notification when requests are blocked"
+        },
+        "copilotPiiGuard.notifications.showRedacted": {
+          "type": "boolean",
+          "default": true,
+          "description": "Show notification when data is redacted"
+        }
+      }
+    }
+  },
+  "scripts": {
+    "vscode:prepublish": "npm run compile",
+    "compile": "tsc -p ./",
+    "watch": "tsc -watch -p ./",
+    "lint": "eslint src --ext ts",
+    "test": "node ./out/test/runTest.js",
+    "package": "vsce package"
+  },
+  "devDependencies": {
+    "@types/mocha": "^10.0.6",
+    "@types/node": "^20.11.0",
+    "@types/vscode": "^1.95.0",
+    "@typescript-eslint/eslint-plugin": "^7.0.0",
+    "@typescript-eslint/parser": "^7.0.0",
+    "@vscode/test-electron": "^2.3.9",
+    "eslint": "^8.56.0",
+    "mocha": "^10.3.0",
+    "typescript": "^5.3.3"
+  },
+  "dependencies": {}
+}
